@@ -6,13 +6,8 @@ services:
       - SECRET=${SECRET}
       - APP_URL=https://auth.anthonys.app
       - USERS=${USERS}
-    labels:
-      - "traefik.http.middlewares.tinyauth.forwardauth.address=http://tinyauth:3000/api/auth/traefik"
-      - "traefik.http.middlewares.tinyauth.forwardauth.trustForwardHeader=true"
-      - "traefik.http.middlewares.tinyauth.forwardauth.authResponseHeaders=Remote-User,Remote-Name,Remote-Email,Remote-Groups"
     networks:
       - coolify
-
 networks:
   coolify:
     external: true
