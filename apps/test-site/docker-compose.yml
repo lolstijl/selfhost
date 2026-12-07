@@ -3,5 +3,4 @@ services:
     build: .
     restart: unless-stopped
     labels:
-      - "traefik.docker.network=coolify"
       - "coolify.traefik.middlewares=tinyauth@file"
