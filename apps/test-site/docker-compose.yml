@@ -6,9 +6,3 @@ services:
       - ./:/usr/share/nginx/html:ro
     labels:
       - "coolify.traefik.middlewares=tinyauth@file"
-    networks:
-      - coolify
-
-networks:
-  coolify:
-    external: true
