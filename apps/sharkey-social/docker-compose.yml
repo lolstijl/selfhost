@@ -1,0 +1,41 @@
+services:
+  web:
+    image: 'registry.activitypub.software/transfem-org/sharkey:latest'
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - 'sharkey-files:/sharkey/files'
+      -
+        type: bind
+        source: ./default.yml
+        target: /sharkey/.config/default.yml
+  redis:
+    image: 'redis:7-alpine'
+    restart: unless-stopped
+    volumes:
+      - 'sharkey-redis:/data'
+    healthcheck:
+      test: 'redis-cli ping'
+      interval: 5s
+      retries: 20
+  db:
+    image: 'postgres:15-alpine'
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=CHANGE_THIS_USERNAME
+      - POSTGRES_PASSWORD=CHANGE_THIS_PASSWORD
+      - POSTGRES_DB=sharkey
+    volumes:
+      - 'sharkey-db:/var/lib/postgresql/data'
+    healthcheck:
+      test: 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB'
+      interval: 5s
+      retries: 20
+volumes:
+  sharkey-files: null
+  sharkey-redis: null
+  sharkey-db: null

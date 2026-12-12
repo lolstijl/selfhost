@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diensten &amp; Deployment</title>
+  <title>Devops Info</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,7 +12,29 @@
       <h1>Diensten</h1>
 
       <article class="service">
-        <h2>(naam dienst 1)</h2>
+        <h2>info.anthonys.app</h2>
+
+        <h3>Algemeen doel</h3>
+        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+      </article>
+
+      <article class="service">
+        <a href="https://social.anthonys.app/"><h2>social.anthonys.app</h2></a>
+
+        <h3>Algemeen doel</h3>
+        <p>Sharkey is een open-source, zelfgehoste microblogging- en socialmediaserver gebaseerd op Misskey en het ActivityPub-protocol. De applicatie ondersteunt het delen van berichten, media en polls, met zowel interactie binnen een eigen besloten instantie als federatie met andere servers in de Fediverse (zoals Mastodon).</p>
+
+        <h3>Motivatie</h3>
+        <p>Ik heb Sharkey opgezet om een eigen, privé sociale media te hebben voor mijn vriendengroep.</p>
+        <p>In plaats van alternatieven (zoals Mastodon) heb ik bewust voor Sharkey gekozen vanwege de uitgebreidere functionaliteit en aanpasbaarheid. Sharkey biedt standaard ondersteuning voor custom emoji-reacties, rijkere opmaak, betere moderatietools en diepgaande CSS-theming, waarmee ik een eigen minimalistische dark- en light-interface heb gebouwd.</p>
+
+        <h3>Technische opmerkingen</h3>
+        <p>De applicatie draait als een multi-container Docker Compose-stack binnen Coolify, bestaande uit de Sharkey-applicatiecontainer, een PostgreSQL-database en een Redis-instantie voor caching en achtergrondtaken (job queues). De database en Redis-service draaien op een geïsoleerd intern Docker-netwerk zonder publieke poortmappings; enkel de webinterface is gekoppeld aan het gedeelde <code>coolify</code>-netwerk voor routing via Traefik.</p>
+        <p>Inkomend verkeer verloopt via een Cloudflare Tunnel met HTTPS-terminatie. Omdat de instantie bedoeld is voor privégebruik, is registratie beperkt tot uitnodigingen en wordt het domein op netwerkniveau afgeschermd met Cloudflare Zero Trust Access (authenticatie via een eenmalige pincode per e-mail), nog voordat een verzoek de applicatie bereikt. Persistente data zoals databasebestanden en geüploade media zijn opgeslagen in gekoppelde Docker-volumes voor eenvoudige back-ups.</p>
+      </article>
+
+      <article class="service">
+        <a href="https://new.anthonys.app/"><h2>new.anthonys.app</h2></a>
 
         <h3>Algemeen doel</h3>
         <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
@@ -25,17 +47,33 @@
       </article>
 
       <article class="service">
-        <h2>(naam dienst 2)</h2>
-        <p class="placeholder">...</p>
+        <a href="https://notes.anthonys.app/"><h2>notes.anthonys.app</h2></a>
+
+        <h3>Algemeen doel</h3>
+        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+
+        <h3>Motivatie</h3>
+        <p>Hier leg je in enkele zinnen tot enkele alinea's uit waarom je deze dienst persoonlijk hebt opgenomen in jouw stack. Dus wat je er zelf aan hebt en eventueel ook waarom je niet voor de meest populaire alternatieven hebt gekozen.</p>
+
+        <h3>Technische opmerkingen</h3>
+        <p>Hier vermeld je waarom je configuratie is zoals ze is. Je verklaart dus de settings en koppelingen aan andere services. Hier moet je zelf zien hoe veel ruimte je nodig hebt.</p>
+      </article>
+
+      <article class="service">
+        <a href="https://social.anthonys.app/"><h2>social.anthonys.app</h2></a>
+
+        <h3>Algemeen doel</h3>
+        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+
+        <h3>Motivatie</h3>
+        <p>Hier leg je in enkele zinnen tot enkele alinea's uit waarom je deze dienst persoonlijk hebt opgenomen in jouw stack. Dus wat je er zelf aan hebt en eventueel ook waarom je niet voor de meest populaire alternatieven hebt gekozen.</p>
+
+        <h3>Technische opmerkingen</h3>
+        <p>Hier vermeld je waarom je configuratie is zoals ze is. Je verklaart dus de settings en koppelingen aan andere services. Hier moet je zelf zien hoe veel ruimte je nodig hebt.</p>
       </article>
     </section>
 
     <hr>
-
-    <section>
-      <h1>Deployment</h1>
-      <p>Hier vermeld je hoe jij je systeem hebt opgezet. Je vermeldt natuurlijk hoe je de services zelf start, maar als je bijvoorbeeld een CI/CD pipeline op basis van Github hebt, vermeld je ook hoe die samenhangt met de uiteindelijke deployment. Ook de manier waarop je je systeem bereikbaar hebt gemaakt (VPS, hole punching, Tailscale,...) licht je toe. Je mag gerust een diagram toevoegen. Dit zou ergens tussen twee alinea's tot twee pagina's moeten zijn.</p>
-    </section>
   </main>
 </body>
 </html>

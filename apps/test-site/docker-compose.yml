@@ -1,6 +1,0 @@
-services:
-  web:
-    build: .
-    restart: unless-stopped
-    labels:
-      - "coolify.traefik.middlewares=tinyauth@file"
