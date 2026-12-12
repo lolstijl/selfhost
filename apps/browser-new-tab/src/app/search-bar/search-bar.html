@@ -1,0 +1,10 @@
+<div class="search-bar widget" [appTilt3D]="{ maxTilt: 12, scale:1.1}" appBouncePress>
+    <div id="search-icon"></div>
+    <input
+        #searchInput
+        [(ngModel)]="input"
+        type="text"
+        name="search"
+        (keyup.enter)="redirect(searchInput.value)"
+        >
+</div>

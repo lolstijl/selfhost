@@ -1,0 +1,27 @@
+.search-bar {
+    border-radius: 100px;
+
+    height: fit-content;
+    width: 32rem;
+    display: grid;
+    grid-template-columns: 64px 1fr;
+
+    input {
+        width: 100%;
+        height: auto;
+        background-color: transparent;
+        border: none;
+        outline: none;
+        font-size: 20px;
+    }
+
+    #search-icon {
+        background-image: url(/search.png);
+        background-size: cover;
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 32px;
+        height: 64px;
+        aspect-ratio: 1/1;
+    }
+}
