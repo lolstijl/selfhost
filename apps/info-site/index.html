@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DevOps Info</title>
+  <title>DevOps Project</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="container">
     <section>
-      <h1>Diensten</h1>
+      <h1>Devops Project</h1>
 
       <article class="service">
         <h2>info.anthonys.app</h2>
@@ -18,7 +18,7 @@
         <p>Statische overzichtspagina met documentatie over de architectuur, netwerkopzet en beveiliging van mijn self-hosted omgeving.</p>
 
         <h3>Architectuur &amp; Infrastructuur</h3>
-        <p>Alle diensten draaien op <strong>eigen fysieke serverhardware</strong> thuis en worden beheerd en gedeployed via <a href="https://coolify.io/">Coolify</a>. Inkomend verkeer verloopt via <strong>Cloudflare Tunnels</strong> (<code>cloudflared</code>), waardoor er geen poorten op de thuisrouter openstaan en Traefik het verkeer via het gedeelde <code>coolify</code>-netwerk naar de juiste container routeert.</p>
+        <p>Alle diensten draaien op <strong>eigen fysieke serverhardware</strong> thuis en worden beheerd en gedeployed via <a href="https://coolify.io/">Coolify</a>. Inkomend verkeer verloopt via <strong>Cloudflare Tunnels</strong>, waardoor er geen poorten op de thuisrouter openstaan en Traefik het verkeer via het gedeelde <code>coolify</code>-netwerk naar de juiste container routeert.</p>
         <p>De volledige opstelling bestaat uit <strong>9 actieve containers</strong> (exclusief Coolify zelf): 7 applicatie- en databasecontainers voor de 5 publieke subdomeinen, aangevuld met <code>Traefik</code> als reverse proxy en <code>cloudflared</code> voor de tunnelverbinding.</p>
 
         <pre><code>Internet (HTTPS)
@@ -80,14 +80,15 @@ cloudflared ──► Traefik (coolify-netwerk)
         <p>Mijn zelfgemaakte "new tab"-pagina gebouwd in Angular.</p>
 
         <h3>Motivatie</h3>
-        <p>Ik vond dat de standaard "new tab"-pagina van mijn browser er saai uitzag en wilde een eigen, overzichtelijke en snelle startpagina bouwen in Angular.</p>
+        <p>Ik vond dat de standaard "new tab"-pagina van mijn browser er saai uitzag en wilde een eigen, simpele en mooie startpagina bouwen in Angular.</p>
+        <p>Op dit moment is de pagina nog vrij beperkt omdat ik niet veel tijd heb gehad om hier aan te werken.</p>
 
         <h3>Technische opmerkingen</h3>
         <p>De applicatie wordt gedeployed via een multi-stage <code>Dockerfile</code> in Coolify, zodat de broncode automatisch tijdens de build wordt gecompileerd en in een minimale productie-image belandt:</p>
         <ul>
           <li>Een <code>node:alpine</code>-container installeert de dependencies op basis van <code>package.json</code> en <code>package-lock.json</code> en compileert de Angular-applicatie in productiemodus (<code>npm run build --prod</code>).</li>
           <li>Enkel de gecompileerde output uit <code>/usr/src/app/dist/new-tab/browser</code> wordt gekopieerd naar <code>/usr/share/nginx/html</code> in een lichte <code>nginx:alpine</code>-image, zonder Node.js of <code>node_modules</code> mee te nemen naar productie.</li>
-          <li>Deze site is publiek toegankelijk zonder authenticatie omdat het een volledig statische frontend betreft zonder database, backend-API of gevoelige gebruikersdata (persoonlijke instellingen worden lokaal in de browser bewaard via <code>localStorage</code>).</li>
+          <li>Deze site is publiek toegankelijk zonder authenticatie omdat het een volledig statische frontend betreft zonder database, backend-API of gevoelige gebruikersdata.</li>
         </ul>
       </article>
 
