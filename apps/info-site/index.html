@@ -68,6 +68,9 @@ cloudflared ──► Traefik (coolify-netwerk)
         <h3>Technische opmerkingen</h3>
         <p>Sharkey draait via Docker Compose in Coolify en bestaat uit drie containers: de <strong>Sharkey-applicatie</strong> zelf, een <strong>PostgreSQL</strong>-database voor opslag en een <strong>Redis</strong>-service voor caching en achtergrondtaken (job queues). De database en Redis zijn afgeschermd op een intern Docker-netwerk, terwijl enkel de webapplicatie op het <code>coolify</code>-netwerk zit en persistente data in volumes bewaart.</p>
         <p>Omdat Sharkey zelf ingebouwde gebruikersauthenticatie heeft en registratie beperkt is tot uitnodigingen, is er geen extra Cloudflare-authenticatie op dit domein nodig. De PostgreSQL-database wordt dagelijks automatisch geback-upt via Coolify.</p>
+
+        <h3>Toegang</h3>
+        <p>Voor deze service ga ik geen toegang geven om de privacy van mijn vrienden te beschermen</p>
       </article>
 
       <article class="service">
