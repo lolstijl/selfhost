@@ -35,11 +35,15 @@ h1 {
   color: #ffffff;
 }
 
-h2, a {
+h2 {
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--accent);
   margin-bottom: 1rem;
+}
+
+a {
+  color: var(--accent);
 }
 
 h3 {
@@ -77,4 +81,8 @@ hr {
   border: none;
   border-top: 1px solid var(--border);
   margin: 2.5rem 0;
+}
+
+ul {
+  padding-left: 1.2rem;
 }

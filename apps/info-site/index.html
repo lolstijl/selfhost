@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Devops Info</title>
+  <title>DevOps Info</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -15,61 +15,106 @@
         <h2>info.anthonys.app</h2>
 
         <h3>Algemeen doel</h3>
-        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+        <p>Statische overzichtspagina met documentatie over de architectuur, netwerkopzet en beveiliging van mijn self-hosted omgeving.</p>
+
+        <h3>Architectuur &amp; Infrastructuur</h3>
+        <p>Alle diensten draaien op <strong>eigen fysieke serverhardware</strong> thuis en worden beheerd en gedeployed via <a href="https://coolify.io/">Coolify</a>. Inkomend verkeer verloopt via <strong>Cloudflare Tunnels</strong> (<code>cloudflared</code>), waardoor er geen poorten op de thuisrouter openstaan en Traefik het verkeer via het gedeelde <code>coolify</code>-netwerk naar de juiste container routeert.</p>
+        <p>De volledige opstelling bestaat uit <strong>9 actieve containers</strong> (exclusief Coolify zelf): 7 applicatie- en databasecontainers voor de 5 publieke subdomeinen, aangevuld met <code>Traefik</code> als reverse proxy en <code>cloudflared</code> voor de tunnelverbinding.</p>
+
+        <pre><code>Internet (HTTPS)
+   │
+   ▼
+Cloudflare Edge (Tunnel + Zero Trust Access)
+   │
+   ▼
+cloudflared ──► Traefik (coolify-netwerk)
+                   ├──► info.anthonys.app   (Nginx)
+                   ├──► new.anthonys.app    (Nginx / Angular)
+                   ├──► notes.anthonys.app  (Memos + SQLite-volume)
+                   ├──► cloud.anthonys.app  (Cloudreve + volume)
+                   └──► social.anthonys.app (Sharkey)
+                              │
+                       [intern netwerk]
+                         ├──► PostgreSQL (volume + dagelijkse DB-backup)
+                         └──► Redis</code></pre>
+
+        <h3>Authenticatie</h3>
+        <p>Voor privé-applicaties zonder gesloten registratie wordt <strong>Cloudflare Zero Trust Access</strong> ingezet als toegangslaag vóór de reverse proxy. Via een e-mailwhitelist kunnen enkel goedgekeurde gebruikers inloggen met een eenmalige verificatiecode (One-Time PIN) per e-mail:</p>
+        <ul>
+          <li><strong>vincent.nys@ap.be</strong></li>
+          <li><strong>sam.vanbattel@ap.be</strong></li>
+        </ul>
+
+        <h3>Versiebeheer, Automatisering &amp; Hygiëne</h3>
+        <ul>
+          <li><strong>Versiebeheer &amp; CI/CD:</strong> Alle Dockerfiles en Docker Compose-configuraties staan in een Git-repository. Een push naar <code>main</code> triggert automatisch een nieuwe build en deployment in Coolify door Github Apps.</li>
+          <li><strong>Secrets &amp; reproduceerbaarheid:</strong> Gevoelige gegevens zoals databasewachtwoorden staan niet in Git, maar in afgeschermde <code>.env</code>-variabelen per resource. Docker-images gebruiken vastgepinde versietags.</li>
+          <li><strong>Netwerkisolatie:</strong> Databases en caches draaien op geïsoleerde interne Docker-netwerken zonder publieke poortmappings.</li>
+        </ul>
+
+        <h3>Back-upstrategie</h3>
+        <p>Voor databases zoals PostgreSQL (Sharkey) is in Coolify een geautomatiseerde <strong>dagelijkse database-back-up</strong> geconfigureerd die een consistente dump wegschrijft op de server. Persistente applicatiedata van de overige diensten (zoals de SQLite-database van Memos en geüploade bestanden van Cloudreve en Sharkey) wordt gescheiden van de containers bewaard in gekoppelde Docker-volumes. Deze lokale back-ups maken snel herstel mogelijk bij datacorruptie of foutieve updates.</p>
       </article>
 
       <article class="service">
         <a href="https://social.anthonys.app/"><h2>social.anthonys.app</h2></a>
 
         <h3>Algemeen doel</h3>
-        <p>Sharkey is een open-source, zelfgehoste microblogging- en socialmediaserver gebaseerd op Misskey en het ActivityPub-protocol. De applicatie ondersteunt het delen van berichten, media en polls, met zowel interactie binnen een eigen besloten instantie als federatie met andere servers in de Fediverse (zoals Mastodon).</p>
+        <p><strong>Sharkey</strong> is een open-source, zelfgehoste microblogging- en socialmediaserver gebaseerd op Misskey. De applicatie ondersteunt het delen van berichten, media en polls voor een besloten groep of via federatie in de Fediverse.</p>
 
         <h3>Motivatie</h3>
-        <p>Ik heb Sharkey opgezet om een eigen, privé sociale media te hebben voor mijn vriendengroep.</p>
-        <p>In plaats van alternatieven (zoals Mastodon) heb ik bewust voor Sharkey gekozen vanwege de uitgebreidere functionaliteit en aanpasbaarheid. Sharkey biedt standaard ondersteuning voor custom emoji-reacties, rijkere opmaak, betere moderatietools en diepgaande CSS-theming, waarmee ik een eigen minimalistische dark- en light-interface heb gebouwd.</p>
+        <p>Ik heb Sharkey opgezet als een eigen, privé sociaal netwerk voor mijn vriendengroep. In plaats van alternatieven zoals Mastodon heb ik voor Sharkey gekozen vanwege de custom emoji-reacties, rijkere opmaak, moderatietools en uitgebreide CSS-theming voor mijn eigen dark- en light-interface.</p>
 
         <h3>Technische opmerkingen</h3>
-        <p>De applicatie draait als een multi-container Docker Compose-stack binnen Coolify, bestaande uit de Sharkey-applicatiecontainer, een PostgreSQL-database en een Redis-instantie voor caching en achtergrondtaken (job queues). De database en Redis-service draaien op een geïsoleerd intern Docker-netwerk zonder publieke poortmappings; enkel de webinterface is gekoppeld aan het gedeelde <code>coolify</code>-netwerk voor routing via Traefik.</p>
-        <p>Inkomend verkeer verloopt via een Cloudflare Tunnel met HTTPS-terminatie. Omdat de instantie bedoeld is voor privégebruik, is registratie beperkt tot uitnodigingen en wordt het domein op netwerkniveau afgeschermd met Cloudflare Zero Trust Access (authenticatie via een eenmalige pincode per e-mail), nog voordat een verzoek de applicatie bereikt. Persistente data zoals databasebestanden en geüploade media zijn opgeslagen in gekoppelde Docker-volumes voor eenvoudige back-ups.</p>
+        <p>Sharkey draait via Docker Compose in Coolify en bestaat uit drie containers: de <strong>Sharkey-applicatie</strong> zelf, een <strong>PostgreSQL</strong>-database voor opslag en een <strong>Redis</strong>-service voor caching en achtergrondtaken (job queues). De database en Redis zijn afgeschermd op een intern Docker-netwerk, terwijl enkel de webapplicatie op het <code>coolify</code>-netwerk zit en persistente data in volumes bewaart.</p>
+        <p>Omdat Sharkey zelf ingebouwde gebruikersauthenticatie heeft en registratie beperkt is tot uitnodigingen, is er geen extra Cloudflare-authenticatie op dit domein nodig. De PostgreSQL-database wordt dagelijks automatisch geback-upt via Coolify.</p>
       </article>
 
       <article class="service">
         <a href="https://new.anthonys.app/"><h2>new.anthonys.app</h2></a>
 
         <h3>Algemeen doel</h3>
-        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+        <p>Mijn zelfgemaakte "new tab"-pagina gebouwd in Angular.</p>
 
         <h3>Motivatie</h3>
-        <p>Hier leg je in enkele zinnen tot enkele alinea's uit waarom je deze dienst persoonlijk hebt opgenomen in jouw stack. Dus wat je er zelf aan hebt en eventueel ook waarom je niet voor de meest populaire alternatieven hebt gekozen.</p>
+        <p>Ik vond dat de standaard "new tab"-pagina van mijn browser er saai uitzag en wilde een eigen, overzichtelijke en snelle startpagina bouwen in Angular.</p>
 
         <h3>Technische opmerkingen</h3>
-        <p>Hier vermeld je waarom je configuratie is zoals ze is. Je verklaart dus de settings en koppelingen aan andere services. Hier moet je zelf zien hoe veel ruimte je nodig hebt.</p>
+        <p>De applicatie wordt gedeployed via een multi-stage <code>Dockerfile</code> in Coolify, zodat de broncode automatisch tijdens de build wordt gecompileerd en in een minimale productie-image belandt:</p>
+        <ul>
+          <li>Een <code>node:alpine</code>-container installeert de dependencies op basis van <code>package.json</code> en <code>package-lock.json</code> en compileert de Angular-applicatie in productiemodus (<code>npm run build --prod</code>).</li>
+          <li>Enkel de gecompileerde output uit <code>/usr/src/app/dist/new-tab/browser</code> wordt gekopieerd naar <code>/usr/share/nginx/html</code> in een lichte <code>nginx:alpine</code>-image, zonder Node.js of <code>node_modules</code> mee te nemen naar productie.</li>
+          <li>Deze site is publiek toegankelijk zonder authenticatie omdat het een volledig statische frontend betreft zonder database, backend-API of gevoelige gebruikersdata (persoonlijke instellingen worden lokaal in de browser bewaard via <code>localStorage</code>).</li>
+        </ul>
       </article>
 
       <article class="service">
         <a href="https://notes.anthonys.app/"><h2>notes.anthonys.app</h2></a>
 
         <h3>Algemeen doel</h3>
-        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+        <p><strong>Memos</strong> is een lichtgewicht, open-source en zelfgehoste notitie-applicatie. De tool is ontworpen voor het snel vastleggen, taggen en doorzoeken van korte notities, code-snippets en taken in Markdown-formaat via een overzichtelijke tijdlijninterface.</p>
 
         <h3>Motivatie</h3>
-        <p>Hier leg je in enkele zinnen tot enkele alinea's uit waarom je deze dienst persoonlijk hebt opgenomen in jouw stack. Dus wat je er zelf aan hebt en eventueel ook waarom je niet voor de meest populaire alternatieven hebt gekozen.</p>
+        <p>Ik heb Memos toegevoegd aan mijn stack om een eigen, snelle plek te hebben voor het bewaren van technische commando's, configuratienotities en snelle ideeën zonder afhankelijk te zijn van commerciële diensten of verplichte cloudaccounts.</p>
+        <p>In plaats van zwaardere alternatieven zoals Notion of Obsidian Sync heb ik bewust gekozen voor Memos vanwege de snelheid, het minimale geheugengebruik en de eenvoudige opzet. Notities worden direct in Markdown opgeslagen en zijn via de browser op elk toestel meteen toegankelijk.</p>
 
         <h3>Technische opmerkingen</h3>
-        <p>Hier vermeld je waarom je configuratie is zoals ze is. Je verklaart dus de settings en koppelingen aan andere services. Hier moet je zelf zien hoe veel ruimte je nodig hebt.</p>
+        <p>Memos draait als een enkele lichtgewicht Docker-container binnen Coolify en gebruikt een ingebouwde <strong>SQLite</strong>-database, waardoor er geen aparte databaseserver nodig is. Alle notities, bijlagen en het SQLite-bestand worden opgeslagen in een gekoppeld Docker-volume (<code>/var/opt/memos</code>).</p>
+        <p>De container luistert intern op poort <code>5230</code> en is aangesloten op het gedeelde <code>coolify</code>-netwerk voor routing via Traefik en de Cloudflare Tunnel. Omdat het aanmaken van accounts binnen Memos zelf openstaat, is het domein op netwerkniveau afgeschermd met <strong>Cloudflare Zero Trust Access</strong> (e-mailwhitelist met eenmalige pincode), zodat enkel geautoriseerde gebruikers toegang krijgen tot de applicatie.</p>
       </article>
 
       <article class="service">
-        <a href="https://social.anthonys.app/"><h2>social.anthonys.app</h2></a>
+        <a href="https://cloud.anthonys.app/"><h2>cloud.anthonys.app</h2></a>
 
         <h3>Algemeen doel</h3>
-        <p>Sommige tools kennen we al, sommige niet. Geef hier in enkele zinnen een omschrijving van wat de tool doet.</p>
+        <p><strong>Cloudreve</strong> is een open-source, zelfgehoste cloudopslag- en bestandsbeheerapplicatie waarmee je bestanden kunt uploaden, ordenen, previewen en delen via een overzichtelijke webinterface.</p>
 
         <h3>Motivatie</h3>
-        <p>Hier leg je in enkele zinnen tot enkele alinea's uit waarom je deze dienst persoonlijk hebt opgenomen in jouw stack. Dus wat je er zelf aan hebt en eventueel ook waarom je niet voor de meest populaire alternatieven hebt gekozen.</p>
+        <p>Ik heb Cloudreve opgezet om mijn eigen bestandsopslag te beheren zonder limieten of abonnementen van diensten zoals Google Drive. In plaats van zwaardere alternatieven zoals Nextcloud heb ik voor Cloudreve gekozen vanwege de snelheid, het lage geheugengebruik en de focus op puur bestandsbeheer.</p>
 
         <h3>Technische opmerkingen</h3>
-        <p>Hier vermeld je waarom je configuratie is zoals ze is. Je verklaart dus de settings en koppelingen aan andere services. Hier moet je zelf zien hoe veel ruimte je nodig hebt.</p>
+        <p>Cloudreve draait als een Docker-container in Coolify op poort <code>5212</code>, gekoppeld aan het gedeelde <code>coolify</code>-netwerk voor routing via Traefik en een Cloudflare Tunnel. Geüploade bestanden en configuratiedata worden gescheiden van de container bewaard in gekoppelde Docker-volumes.</p>
+        <p>Omdat accountregistratie binnen Cloudreve openstaat, is het domein op netwerkniveau afgeschermd met <strong>Cloudflare Zero Trust Access</strong> (e-mailwhitelist met eenmalige pincode) zodat enkel geautoriseerde gebruikers toegang krijgen.</p>
       </article>
     </section>
 
