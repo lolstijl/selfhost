@@ -17,7 +17,10 @@
         <h3>Algemeen doel</h3>
         <p>Statische overzichtspagina met documentatie over de architectuur, netwerkopzet en beveiliging van mijn self-hosted omgeving.</p>
 
-        <h3>Architectuur &amp; Infrastructuur</h3>
+        <h3>Github REPO</h3>
+        <a href="https://github.com/lolstijl/selfhost">https://github.com/lolstijl/selfhost</a>
+
+        <h3>Infrastructuur</h3>
         <p>Alle diensten draaien op <strong>eigen fysieke serverhardware</strong> thuis en worden beheerd en gedeployed via <a href="https://coolify.io/">Coolify</a>. Inkomend verkeer verloopt via <strong>Cloudflare Tunnels</strong>, waardoor er geen poorten op de thuisrouter openstaan en Traefik het verkeer via het gedeelde <code>coolify</code>-netwerk naar de juiste container routeert.</p>
         <p>De volledige opstelling bestaat uit <strong>9 actieve containers</strong> (exclusief Coolify zelf): 7 applicatie- en databasecontainers voor de 5 publieke subdomeinen, aangevuld met <code>Traefik</code> als reverse proxy en <code>cloudflared</code> voor de tunnelverbinding.</p>
 
